@@ -94,7 +94,7 @@ function startCatch() {
   cState = 'playing'; cScore = 0; cCoins = 0; cLives = 3; cTime = 60; cFall = 0;
   basket.x = CW / 2; items = [];
   cEl.menu.classList.add('hidden'); cEl.over.classList.add('hidden');
-  updateCatchHUD();
+  updateCatchHUD(); wake();
 }
 function endCatch(timeUp) {
   cState = 'over';
@@ -105,9 +105,9 @@ function endCatch(timeUp) {
   cEl.overTitle.textContent = timeUp ? 'VAQT TUGADI! 🏆' : 'O‘YIN TUGADI';
   cEl.final.textContent = cScore;
   cEl.finalCoins.textContent = cCoins;
-  updateCatchHUD(); cEl.over.classList.remove('hidden');
+  updateCatchHUD(); cEl.over.classList.remove('hidden'); wake();
 }
-function resetCatch() { cState = 'menu'; cEl.menu.classList.remove('hidden'); cEl.over.classList.add('hidden'); }
+function resetCatch() { cState = 'menu'; cEl.menu.classList.remove('hidden'); cEl.over.classList.add('hidden'); wake(); }
 function updateCatch(dt) {
   cTime -= dt;
   if (cTime <= 0) { cTime = 0; endCatch(true); return; }
@@ -184,7 +184,7 @@ function initMemory() {
     b.addEventListener('click', () => flipMem(b));
     mGrid.appendChild(b);
   });
-  updateMemHUD();
+  updateMemHUD(); wake();
 }
 function flipMem(b) {
   if (mLock || b.classList.contains('open') || b.classList.contains('done')) return;
@@ -213,23 +213,34 @@ function flipMem(b) {
     setTimeout(() => {
       a.classList.remove('open'); c.classList.remove('open');
       a.textContent = '❔'; c.textContent = '❔';
-      mOpen = []; mLock = false;
+      mOpen = []; mLock = false; wake();
     }, 650);
   }
 }
 document.getElementById('mRestart').addEventListener('click', () => { initAudio(); initMemory(); });
 
-// --- ASOSIY SIKL ---
-let lastTick = performance.now();
+// --- ASOSIY SIKL (faqat o‘yin yurganida ishlaydi, noutbuk qizimaydi) ---
+let lastTick = performance.now(), rafId = null;
+function wake() {
+  if (rafId === null && !document.hidden) rafId = requestAnimationFrame(tick);
+}
 function tick(now) {
+  rafId = null;
   const dt = Math.min(0.05, (now - lastTick) / 1000 || 0);
   lastTick = now;
-  if (currentView === 'race' && state === 'playing') update(dt);
-  if (currentView === 'race') draw();
+  if (currentView === 'race') {
+    if (state === 'playing') update(dt);
+    draw();
+  }
   if (currentView === 'catch') {
     if (cState === 'playing') updateCatch(dt);
     drawCatch();
   }
-  requestAnimationFrame(tick);
+  const active = (currentView === 'race' && state === 'playing') ||
+                 (currentView === 'catch' && cState === 'playing');
+  if (active && !document.hidden) wake();
 }
-requestAnimationFrame(tick);
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) { lastTick = performance.now(); wake(); }
+});
+wake();

@@ -423,6 +423,7 @@ function showView(name) {
   if (name === 'memory' && typeof initMemory === 'function') initMemory();
   if (name === 'catch' && typeof resetCatch === 'function') resetCatch();
   if (name === 'portal' && typeof renderPortal === 'function') renderPortal();
+  if (typeof wake === 'function') wake();
 }
 let currentView = 'portal';
 
@@ -617,6 +618,7 @@ document.querySelectorAll('.diff-btn').forEach(btn => {
 function togglePause() {
   if (state === 'playing') { state = 'paused'; el.pause.classList.remove('hidden'); stopMusic(); }
   else if (state === 'paused') { state = 'playing'; el.pause.classList.add('hidden'); lastFrame = performance.now(); startMusic(); }
+  if (typeof wake === 'function') wake();
 }
 function pauseRace() {
   if (state === 'playing') { state = 'paused'; stopMusic(); }
@@ -651,6 +653,7 @@ function start() {
   el.menu.classList.add('hidden'); el.over.classList.add('hidden'); el.pause.classList.add('hidden');
   startMusic();
   lastFrame = performance.now();
+  if (typeof wake === 'function') wake();
 }
 function endGame(reason) {
   state = 'over';
@@ -679,6 +682,7 @@ function endGame(reason) {
   el.finalBest.textContent = wallet.best.race;
   el.best.textContent = wallet.best.race;
   el.over.classList.remove('hidden');
+  if (typeof wake === 'function') wake();
 }
 
 const player = { px: ROAD_W / 2, y: H - 135, w: 44, h: 80, speed: 0, tilt: 0 };
@@ -1088,7 +1092,7 @@ function startCatch() {
   cState = 'playing'; cScore = 0; cCoins = 0; cLives = 3; cTime = 60; cFall = 0;
   basket.x = CW / 2; items = [];
   cEl.menu.classList.add('hidden'); cEl.over.classList.add('hidden');
-  updateCatchHUD();
+  updateCatchHUD(); wake();
 }
 function endCatch(timeUp) {
   cState = 'over';
@@ -1099,9 +1103,9 @@ function endCatch(timeUp) {
   cEl.overTitle.textContent = timeUp ? 'VAQT TUGADI! 🏆' : 'O‘YIN TUGADI';
   cEl.final.textContent = cScore;
   cEl.finalCoins.textContent = cCoins;
-  updateCatchHUD(); cEl.over.classList.remove('hidden');
+  updateCatchHUD(); cEl.over.classList.remove('hidden'); wake();
 }
-function resetCatch() { cState = 'menu'; cEl.menu.classList.remove('hidden'); cEl.over.classList.add('hidden'); }
+function resetCatch() { cState = 'menu'; cEl.menu.classList.remove('hidden'); cEl.over.classList.add('hidden'); wake(); }
 function updateCatch(dt) {
   cTime -= dt;
   if (cTime <= 0) { cTime = 0; endCatch(true); return; }
@@ -1178,7 +1182,7 @@ function initMemory() {
     b.addEventListener('click', () => flipMem(b));
     mGrid.appendChild(b);
   });
-  updateMemHUD();
+  updateMemHUD(); wake();
 }
 function flipMem(b) {
   if (mLock || b.classList.contains('open') || b.classList.contains('done')) return;
@@ -1207,26 +1211,37 @@ function flipMem(b) {
     setTimeout(() => {
       a.classList.remove('open'); c.classList.remove('open');
       a.textContent = '❔'; c.textContent = '❔';
-      mOpen = []; mLock = false;
+      mOpen = []; mLock = false; wake();
     }, 650);
   }
 }
 document.getElementById('mRestart').addEventListener('click', () => { initAudio(); initMemory(); });
 
-// --- ASOSIY SIKL ---
-let lastTick = performance.now();
+// --- ASOSIY SIKL (faqat o‘yin yurganida ishlaydi, noutbuk qizimaydi) ---
+let lastTick = performance.now(), rafId = null;
+function wake() {
+  if (rafId === null && !document.hidden) rafId = requestAnimationFrame(tick);
+}
 function tick(now) {
+  rafId = null;
   const dt = Math.min(0.05, (now - lastTick) / 1000 || 0);
   lastTick = now;
-  if (currentView === 'race' && state === 'playing') update(dt);
-  if (currentView === 'race') draw();
+  if (currentView === 'race') {
+    if (state === 'playing') update(dt);
+    draw();
+  }
   if (currentView === 'catch') {
     if (cState === 'playing') updateCatch(dt);
     drawCatch();
   }
-  requestAnimationFrame(tick);
+  const active = (currentView === 'race' && state === 'playing') ||
+                 (currentView === 'catch' && cState === 'playing');
+  if (active && !document.hidden) wake();
 }
-requestAnimationFrame(tick);
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) { lastTick = performance.now(); wake(); }
+});
+wake();
 
 </script>
 </body>

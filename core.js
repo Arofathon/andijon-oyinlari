@@ -55,6 +55,7 @@ function showView(name) {
   if (name === 'memory' && typeof initMemory === 'function') initMemory();
   if (name === 'catch' && typeof resetCatch === 'function') resetCatch();
   if (name === 'portal' && typeof renderPortal === 'function') renderPortal();
+  if (typeof wake === 'function') wake();
 }
 let currentView = 'portal';
 

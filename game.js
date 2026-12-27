@@ -182,6 +182,7 @@ document.querySelectorAll('.diff-btn').forEach(btn => {
 function togglePause() {
   if (state === 'playing') { state = 'paused'; el.pause.classList.remove('hidden'); stopMusic(); }
   else if (state === 'paused') { state = 'playing'; el.pause.classList.add('hidden'); lastFrame = performance.now(); startMusic(); }
+  if (typeof wake === 'function') wake();
 }
 function pauseRace() {
   if (state === 'playing') { state = 'paused'; stopMusic(); }
@@ -216,6 +217,7 @@ function start() {
   el.menu.classList.add('hidden'); el.over.classList.add('hidden'); el.pause.classList.add('hidden');
   startMusic();
   lastFrame = performance.now();
+  if (typeof wake === 'function') wake();
 }
 function endGame(reason) {
   state = 'over';
@@ -244,6 +246,7 @@ function endGame(reason) {
   el.finalBest.textContent = wallet.best.race;
   el.best.textContent = wallet.best.race;
   el.over.classList.remove('hidden');
+  if (typeof wake === 'function') wake();
 }
 
 const player = { px: ROAD_W / 2, y: H - 135, w: 44, h: 80, speed: 0, tilt: 0 };
