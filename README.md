@@ -32,7 +32,7 @@ Barcha o‘yinlarda yig‘ilgan tangalar bitta hamyonda saqlanadi:
 `index.html` faylini ikki marta bosing yoki rabochiy stoldagi **«Andijon O‘yinlari»** tugmasidan kiring.
 
 ## 📱 Telefonda
-- **Onlayn:** GitHub Pages havolasi orqali Chrome’da oching (pastdagi havola)
+- **Onlayn (eng oson):** https://arofathon.github.io/andijon-oyinlari/ — havolani MAX orqali yuborib, telefonda Chrome’da oching, so‘ng **«Добавить на главный экран»** qiling ✅
 - **Offlayn:** `Andijon_Oyinlari.zip` ni yuklab olib raspakolang → `andijon_oyinlari_mobil.html` ni **Chrome** bilan oching → menyudan **«Добавить на главный экран»** qiling
 
 ## 🎛️ Boshqaruv
