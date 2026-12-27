@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Andijon O‘yinlari</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <div class="brand">🏎️ ANDIJON O‘YINLARI <small>Poytug‘ ko‘chalari</small></div>
+      <div class="wallet-pill">🪙 <span class="wallet-val">0</span></div>
+      <div class="top-actions">
+        <button id="musicBtn" class="icon-btn" title="Musiqa">🎵</button>
+        <button id="themeBtn" class="icon-btn" title="Kun / Tun">🌞</button>
+        <button id="soundBtn" class="icon-btn" title="Ovoz">🔊</button>
+      </div>
+    </div>
+
+    <!-- PORTAL -->
+    <section id="view-portal" class="view active">
+      <div class="portal-head">
+        <h1>🎮 O‘YINLAR PORTALI</h1>
+        <p>Barcha o‘yinlarda 🪙 tanga yig‘ib, mashina va kuchaytirishlar sotib ol!</p>
+      </div>
+      <div class="portal-grid">
+        <div class="portal-card active" data-view="race">
+          <div class="pc-icon">🏎️</div>
+          <div class="pc-body">
+            <h3>Andijon Poygasi</h3>
+            <p>Egri yo‘l, tun/kun, nitro va mashinalar</p>
+            <span class="pc-best">Rekord: <b class="best-race">0</b></span>
+          </div>
+          <button class="pc-btn" data-go="race">O‘YNASH</button>
+        </div>
+        <div class="portal-card" data-view="catch">
+          <div class="pc-icon">🫓</div>
+          <div class="pc-body">
+            <h3>Non ushlash</h3>
+            <p>Tushayotgan non va choy tut, toshdan qoch</p>
+            <span class="pc-best">Rekord: <b class="best-catch">0</b></span>
+          </div>
+          <button class="pc-btn" data-go="catch">O‘YNASH</button>
+        </div>
+        <div class="portal-card" data-view="memory">
+          <div class="pc-icon">🧠</div>
+          <div class="pc-body">
+            <h3>Xotira</h3>
+            <p>Juftlarni top, tanga yig‘</p>
+            <span class="pc-best">Rekord: <b class="best-memory">0</b></span>
+          </div>
+          <button class="pc-btn" data-go="memory">O‘YNASH</button>
+        </div>
+      </div>
+      <button class="shop-banner" data-go="shop">🛒 TANGA DO‘KONI <span>Mashina • Kuchaytirish →</span></button>
+      <p class="hint">Tangalar avtomatik saqlanadi • Kompyuter va telefonda ishlaydi</p>
+    </section>
+
+    <!-- SHOP -->
+    <section id="view-shop" class="view">
+      <div class="view-head">
+        <button class="back-btn" data-go="portal">← PORTAL</button>
+        <h2>🛒 TANGA DO‘KONI</h2>
+      </div>
+      <div class="balance">Hamyoningiz: 🪙 <b class="wallet-val">0</b></div>
+      <h3 class="shop-title">🚗 MASHINALAR</h3>
+      <div id="carList" class="shop-list"></div>
+      <h3 class="shop-title">⚡ KUCHAYTIRISHLAR (poyga uchun)</h3>
+      <div id="boostList" class="shop-list"></div>
+      <p class="hint">Tangalarni barcha 3 ta o‘yinda yig‘ishingiz mumkin</p>
+    </section>
+
+    <!-- RACE -->
+    <section id="view-race" class="view">
+      <div class="view-head">
+        <button class="back-btn" data-go="portal">← PORTAL</button>
+        <h2>🏎️ ANDIJON POYGASI</h2>
+      </div>
+      <div class="stage">
+        <canvas id="game" width="480" height="760"></canvas>
+        <div class="hud">
+          <div class="hud-item"><span>BALL</span><strong id="score">0</strong></div>
+          <div class="hud-item"><span>TEZLIK</span><strong id="speed">0<small>km/h</small></strong></div>
+          <div class="hud-item"><span>VAQT</span><strong id="timer">01:30</strong></div>
+          <div class="hud-item"><span>REKORD</span><strong id="best">0</strong></div>
+          <div class="hud-item"><span>UMR</span><strong id="lives">❤️❤️❤️</strong></div>
+        </div>
+        <div class="nitro-wrap"><div id="nitroBar"></div></div>
+        <div id="modeTag" class="mode-tag">☀️ KUN · O‘RTACHA</div>
+        <div id="menu" class="overlay">
+          <div class="card">
+            <div class="emoji">🏁</div>
+            <h1>ANDIJON POYGASI</h1>
+            <p>Poytug‘ ko‘chalari bo‘ylab 90 soniya! 🪙 tanga va ⭐ yulduz to‘pla.</p>
+            <div id="activeBoosts" class="active-boosts"></div>
+            <div class="diff">
+              <span>QIYINLIK</span>
+              <div class="diff-btns">
+                <button class="diff-btn" data-diff="easy">OSON</button>
+                <button class="diff-btn active" data-diff="normal">O‘RTACHA</button>
+                <button class="diff-btn" data-diff="hard">QIYIN</button>
+              </div>
+            </div>
+            <ul class="keys">
+              <li><b>← →</b> / <b>A D</b> — burilish</li>
+              <li><b>↑ / W</b> — gaz • <b>↓ / S</b> — tormoz</li>
+              <li><b>Probel</b> — NITRO ⚡ • <b>P</b> — pauza</li>
+            </ul>
+            <button id="startBtn" class="btn">BOSHLASH</button>
+          </div>
+        </div>
+        <div id="over" class="overlay hidden">
+          <div class="card">
+            <div id="overEmoji" class="emoji">💥</div>
+            <h1 id="overTitle">O‘YIN TUGADI</h1>
+            <p id="overMsg" class="sub"></p>
+            <p class="res">Ball: <b id="finalScore">0</b></p>
+            <p class="res">Yig‘ilgan: 🪙 <b id="finalCoins">0</b></p>
+            <p class="res">Rekord: <b id="finalBest">0</b></p>
+            <button id="restartBtn" class="btn">QAYTA BOSHLASH</button>
+          </div>
+        </div>
+        <div id="pause" class="overlay hidden">
+          <div class="card"><h1>PAUZA</h1><button id="resumeBtn" class="btn">DAVOM ETISH</button></div>
+        </div>
+      </div>
+      <div class="touch">
+        <button class="tbtn" data-key="left">◀</button>
+        <button class="tbtn" data-key="right">▶</button>
+        <button class="tbtn gas" data-key="up">▲ GAZ</button>
+        <button class="tbtn nitro" data-key="nitro">⚡</button>
+      </div>
+    </section>
+
+    <!-- CATCH -->
+    <section id="view-catch" class="view">
+      <div class="view-head">
+        <button class="back-btn" data-go="portal">← PORTAL</button>
+        <h2>🫓 NON USHLASH</h2>
+      </div>
+      <div class="stage">
+        <canvas id="catchCanvas" width="480" height="760"></canvas>
+        <div class="hud">
+          <div class="hud-item"><span>BALL</span><strong id="cScore">0</strong></div>
+          <div class="hud-item"><span>VAQT</span><strong id="cTimer">01:00</strong></div>
+          <div class="hud-item"><span>TANGA</span><strong id="cCoins">🪙 0</strong></div>
+          <div class="hud-item"><span>UMR</span><strong id="cLives">❤️❤️❤️</strong></div>
+        </div>
+        <div id="catchMenu" class="overlay">
+          <div class="card">
+            <div class="emoji">🫓</div>
+            <h1>NON USHLASH</h1>
+            <p>Savatni chapga-o‘ngga yuritib <b>🫓 non</b>, <b>☕ choy</b> va <b>🍉</b> ni tut! <b>🪨 tosh</b>ga tegmang.</p>
+            <ul class="keys">
+              <li>🫓 +10 ball • ☕ +20 • 🍉 +15</li>
+              <li>🪨 tosh = −1 umr • 60 soniya</li>
+            </ul>
+            <button id="cStart" class="btn">BOSHLASH</button>
+          </div>
+        </div>
+        <div id="catchOver" class="overlay hidden">
+          <div class="card">
+            <div class="emoji">🫓</div>
+            <h1 id="cOverTitle">O‘YIN TUGADI</h1>
+            <p class="res">Ball: <b id="cFinal">0</b></p>
+            <p class="res">Yig‘ilgan: 🪙 <b id="cFinalCoins">0</b></p>
+            <button id="cRestart" class="btn">QAYTA BOSHLASH</button>
+          </div>
+        </div>
+      </div>
+      <div class="touch">
+        <button class="tbtn" data-catch="left">◀ CHAP</button>
+        <button class="tbtn" data-catch="right">O‘NG ▶</button>
+      </div>
+    </section>
+
+    <!-- MEMORY -->
+    <section id="view-memory" class="view">
+      <div class="view-head">
+        <button class="back-btn" data-go="portal">← PORTAL</button>
+        <h2>🧠 XOTIRA O‘YINI</h2>
+      </div>
+      <div class="mem-info">
+        <span>Urinishlar: <b id="mTries">0</b></span>
+        <span>Juflar: <b id="mPairs">0 / 8</b></span>
+        <span>🪙 <b class="wallet-val">0</b></span>
+      </div>
+      <div id="memGrid" class="mem-grid"></div>
+      <div id="memMsg" class="mem-msg">Juftlarni toping — tanga oling! 🪙</div>
+      <button id="mRestart" class="btn mem-restart">YANGI O‘YIN</button>
+    </section>
+  </div>
+
+  <script src="core.js"></script>
+  <script src="game.js"></script>
+  <script src="games.js"></script>
+</body>
+</html>

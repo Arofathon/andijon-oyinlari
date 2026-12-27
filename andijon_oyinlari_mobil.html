@@ -1,0 +1,1232 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Andijon O‘yinlari</title>
+  <style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  min-height: 100vh;
+  background: radial-gradient(circle at 50% 10%, #1d2b44, #0b1120 70%);
+  color: #eef2ff;
+  font-family: "Segoe UI", Arial, sans-serif;
+  display: flex; justify-content: center; align-items: flex-start;
+  padding: 12px; touch-action: manipulation; user-select: none;
+}
+body.night { background: radial-gradient(circle at 50% 10%, #141a36, #050815 70%); }
+.wrap { width: 100%; max-width: 480px; }
+.view { display: none; }
+.view.active { display: block; }
+
+.topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 6px; }
+.brand { font-weight: 800; letter-spacing: .3px; font-size: 14px; line-height: 1.2; }
+.brand small { display: block; font-size: 10px; font-weight: 500; color: #94a3b8; }
+.wallet-pill {
+  background: linear-gradient(135deg,#78350f,#b45309); border: 1px solid #f59e0b;
+  border-radius: 99px; padding: 5px 11px; font-weight: 800; font-size: 13px; white-space: nowrap;
+}
+.top-actions { display: flex; gap: 4px; }
+.icon-btn {
+  background: #1e293b; color: #fff; border: 1px solid #334155;
+  border-radius: 10px; padding: 6px 8px; cursor: pointer; font-size: 15px;
+}
+
+/* PORTAL */
+.portal-head { text-align: center; margin: 10px 0 16px; }
+.portal-head h1 { font-size: 22px; margin-bottom: 6px; }
+.portal-head p { font-size: 13px; color: #94a3b8; }
+.portal-grid { display: flex; flex-direction: column; gap: 10px; }
+.portal-card {
+  display: flex; align-items: center; gap: 12px;
+  background: #111c33; border: 1px solid #334155; border-radius: 16px;
+  padding: 12px; transition: transform .12s, border-color .12s;
+}
+.portal-card.active { border-color: #38bdf8; }
+.portal-card:active { transform: scale(.99); }
+.pc-icon {
+  width: 52px; height: 52px; flex: none; border-radius: 14px;
+  background: #1e293b; display: flex; align-items: center; justify-content: center; font-size: 28px;
+}
+.pc-body { flex: 1; min-width: 0; }
+.pc-body h3 { font-size: 15px; margin-bottom: 3px; }
+.pc-body p { font-size: 11.5px; color: #94a3b8; line-height: 1.35; }
+.pc-best { display: block; margin-top: 4px; font-size: 10.5px; color: #fcd34d; }
+.pc-btn {
+  padding: 10px 12px; border: 0; border-radius: 10px; cursor: pointer;
+  background: #2563eb; color: #fff; font-size: 11px; font-weight: 800; white-space: nowrap;
+}
+.shop-banner {
+  width: 100%; margin-top: 14px; padding: 15px; border-radius: 14px; cursor: pointer;
+  background: linear-gradient(135deg,#b45309,#d97706); color: #fff; border: 1px solid #fbbf24;
+  font-size: 15px; font-weight: 800; text-align: left;
+}
+.shop-banner span { display: block; font-size: 11px; font-weight: 500; opacity: .9; margin-top: 3px; }
+
+/* VIEW HEAD */
+.view-head { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.back-btn {
+  background: #1e293b; color: #e2e8f0; border: 1px solid #334155;
+  border-radius: 10px; padding: 8px 10px; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap;
+}
+.view-head h2 { font-size: 16px; }
+
+/* SHOP */
+.balance {
+  background: #111c33; border: 1px solid #f59e0b; border-radius: 12px;
+  padding: 11px 14px; text-align: center; font-size: 15px; margin-bottom: 14px;
+}
+.shop-title { font-size: 13px; color: #94a3b8; letter-spacing: 1px; margin: 14px 0 8px; }
+.shop-list { display: flex; flex-direction: column; gap: 8px; }
+.shop-item {
+  display: flex; align-items: center; gap: 10px;
+  background: #111c33; border: 1px solid #334155; border-radius: 12px; padding: 10px;
+}
+.shop-item.selected { border-color: #22c55e; }
+.swatch { width: 34px; height: 34px; flex: none; border-radius: 9px; display: flex; align-items: center; justify-content: center; font-size: 20px; }
+.si-body { flex: 1; min-width: 0; }
+.si-body h4 { font-size: 13px; }
+.si-body p { font-size: 10.5px; color: #94a3b8; }
+.si-btn {
+  padding: 8px 10px; border: 0; border-radius: 9px; cursor: pointer;
+  background: #d97706; color: #fff; font-size: 11px; font-weight: 800; white-space: nowrap;
+}
+.si-btn:disabled { background: #334155; color: #94a3b8; cursor: default; }
+.si-btn.owned { background: #16a34a; }
+
+/* STAGE (o‘yinlar) */
+.stage {
+  position: relative; border-radius: 18px; overflow: hidden;
+  box-shadow: 0 18px 50px rgba(0,0,0,.55); background: #2e7d32;
+}
+canvas { display: block; width: 100%; height: auto; }
+.hud { position: absolute; top: 8px; left: 8px; right: 8px; display: flex; gap: 4px; pointer-events: none; }
+.hud-item {
+  flex: 1; background: rgba(8, 15, 30, .74); backdrop-filter: blur(4px);
+  border: 1px solid rgba(255,255,255,.14); border-radius: 9px;
+  padding: 5px 3px; text-align: center;
+}
+.hud-item span { display: block; font-size: 9px; color: #94a3b8; letter-spacing: .7px; }
+.hud-item strong { font-size: 15px; }
+.hud-item small { font-size: 9px; font-weight: 400; }
+.hud-item.urgent { border-color: #ef4444; background: rgba(127,29,29,.8); }
+.nitro-wrap {
+  position: absolute; top: 62px; left: 8px; width: 116px; height: 7px;
+  background: rgba(8,15,30,.7); border-radius: 99px; overflow: hidden;
+  border: 1px solid rgba(255,255,255,.18); pointer-events: none;
+}
+#nitroBar { height: 100%; width: 100%; background: linear-gradient(90deg,#f59e0b,#22d3ee); transition: width .08s; }
+.mode-tag {
+  position: absolute; top: 62px; right: 8px; font-size: 10px; font-weight: 700;
+  background: rgba(8,15,30,.7); border: 1px solid rgba(255,255,255,.16);
+  border-radius: 99px; padding: 3px 9px; pointer-events: none;
+}
+.active-boosts { font-size: 12px; color: #86efac; margin-bottom: 10px; }
+.overlay {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  background: rgba(6, 12, 26, .72); backdrop-filter: blur(5px); padding: 20px;
+}
+.hidden { display: none; }
+.card {
+  background: #111c33; border: 1px solid #334155; border-radius: 18px;
+  padding: 24px 20px; text-align: center; width: 100%; max-width: 350px;
+  box-shadow: 0 12px 40px rgba(0,0,0,.45);
+}
+.emoji { font-size: 44px; margin-bottom: 6px; }
+.card h1 { font-size: 21px; margin-bottom: 10px; color: #fff; }
+.card p { color: #cbd5e1; font-size: 13.5px; line-height: 1.5; margin-bottom: 14px; }
+.card .sub { font-size: 13px; color: #fde68a; }
+.keys { list-style: none; text-align: left; font-size: 12.5px; color: #cbd5e1; margin-bottom: 18px; }
+.keys li { padding: 5px 0; border-bottom: 1px solid #1e293b; }
+.keys b { color: #38bdf8; }
+.res { font-size: 15px; }
+.btn {
+  width: 100%; padding: 13px; border: 0; border-radius: 12px; cursor: pointer;
+  background: linear-gradient(135deg, #22c55e, #16a34a); color: #fff;
+  font-size: 16px; font-weight: 800; letter-spacing: .5px;
+  box-shadow: 0 6px 18px rgba(22,163,74,.4);
+}
+.btn:active { transform: translateY(2px); }
+.touch { display: flex; gap: 8px; margin-top: 10px; }
+.tbtn {
+  flex: 1; padding: 14px 6px; border: 1px solid #334155; border-radius: 12px;
+  background: #1e293b; color: #fff; font-size: 16px; font-weight: 700; cursor: pointer; touch-action: none;
+}
+.tbtn.gas { flex: 1.5; background: #166534; border-color: #22c55e; }
+.tbtn.nitro { background: #78350f; border-color: #f59e0b; }
+.tbtn.pressed { filter: brightness(1.45); transform: translateY(2px); }
+.hint { text-align: center; font-size: 11px; color: #94a3b8; margin-top: 8px; }
+
+/* XOTIRA */
+.mem-info {
+  display: flex; justify-content: space-between; gap: 6px;
+  background: #111c33; border: 1px solid #334155; border-radius: 12px;
+  padding: 10px 12px; font-size: 12px; margin-bottom: 10px;
+}
+.mem-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.mem-card {
+  aspect-ratio: 1; border: 1px solid #334155; border-radius: 12px;
+  background: #1e293b; color: #fff; font-size: 32px; cursor: pointer;
+  display: flex; align-items: center; justify-content: center; transition: transform .12s;
+}
+.mem-card.open { background: #0c4a6e; border-color: #38bdf8; transform: scale(1.03); }
+.mem-card.done { background: #14532d; border-color: #22c55e; opacity: .82; }
+.mem-msg { text-align: center; font-size: 14px; color: #fde68a; margin: 14px 0 10px; min-height: 22px; font-weight: 700; }
+.mem-restart { padding: 11px; font-size: 14px; }
+
+@media (max-width: 480px) { body { padding: 6px; } .tbtn { padding: 16px 4px; } .pc-btn { padding: 9px 9px; } }
+
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <div class="brand">🏎️ ANDIJON O‘YINLARI <small>Poytug‘ ko‘chalari</small></div>
+      <div class="wallet-pill">🪙 <span class="wallet-val">0</span></div>
+      <div class="top-actions">
+        <button id="musicBtn" class="icon-btn" title="Musiqa">🎵</button>
+        <button id="themeBtn" class="icon-btn" title="Kun / Tun">🌞</button>
+        <button id="soundBtn" class="icon-btn" title="Ovoz">🔊</button>
+      </div>
+    </div>
+
+    <!-- PORTAL -->
+    <section id="view-portal" class="view active">
+      <div class="portal-head">
+        <h1>🎮 O‘YINLAR PORTALI</h1>
+        <p>Barcha o‘yinlarda 🪙 tanga yig‘ib, mashina va kuchaytirishlar sotib ol!</p>
+      </div>
+      <div class="portal-grid">
+        <div class="portal-card active" data-view="race">
+          <div class="pc-icon">🏎️</div>
+          <div class="pc-body">
+            <h3>Andijon Poygasi</h3>
+            <p>Egri yo‘l, tun/kun, nitro va mashinalar</p>
+            <span class="pc-best">Rekord: <b class="best-race">0</b></span>
+          </div>
+          <button class="pc-btn" data-go="race">O‘YNASH</button>
+        </div>
+        <div class="portal-card" data-view="catch">
+          <div class="pc-icon">🫓</div>
+          <div class="pc-body">
+            <h3>Non ushlash</h3>
+            <p>Tushayotgan non va choy tut, toshdan qoch</p>
+            <span class="pc-best">Rekord: <b class="best-catch">0</b></span>
+          </div>
+          <button class="pc-btn" data-go="catch">O‘YNASH</button>
+        </div>
+        <div class="portal-card" data-view="memory">
+          <div class="pc-icon">🧠</div>
+          <div class="pc-body">
+            <h3>Xotira</h3>
+            <p>Juftlarni top, tanga yig‘</p>
+            <span class="pc-best">Rekord: <b class="best-memory">0</b></span>
+          </div>
+          <button class="pc-btn" data-go="memory">O‘YNASH</button>
+        </div>
+      </div>
+      <button class="shop-banner" data-go="shop">🛒 TANGA DO‘KONI <span>Mashina • Kuchaytirish →</span></button>
+      <p class="hint">Tangalar avtomatik saqlanadi • Kompyuter va telefonda ishlaydi</p>
+    </section>
+
+    <!-- SHOP -->
+    <section id="view-shop" class="view">
+      <div class="view-head">
+        <button class="back-btn" data-go="portal">← PORTAL</button>
+        <h2>🛒 TANGA DO‘KONI</h2>
+      </div>
+      <div class="balance">Hamyoningiz: 🪙 <b class="wallet-val">0</b></div>
+      <h3 class="shop-title">🚗 MASHINALAR</h3>
+      <div id="carList" class="shop-list"></div>
+      <h3 class="shop-title">⚡ KUCHAYTIRISHLAR (poyga uchun)</h3>
+      <div id="boostList" class="shop-list"></div>
+      <p class="hint">Tangalarni barcha 3 ta o‘yinda yig‘ishingiz mumkin</p>
+    </section>
+
+    <!-- RACE -->
+    <section id="view-race" class="view">
+      <div class="view-head">
+        <button class="back-btn" data-go="portal">← PORTAL</button>
+        <h2>🏎️ ANDIJON POYGASI</h2>
+      </div>
+      <div class="stage">
+        <canvas id="game" width="480" height="760"></canvas>
+        <div class="hud">
+          <div class="hud-item"><span>BALL</span><strong id="score">0</strong></div>
+          <div class="hud-item"><span>TEZLIK</span><strong id="speed">0<small>km/h</small></strong></div>
+          <div class="hud-item"><span>VAQT</span><strong id="timer">01:30</strong></div>
+          <div class="hud-item"><span>REKORD</span><strong id="best">0</strong></div>
+          <div class="hud-item"><span>UMR</span><strong id="lives">❤️❤️❤️</strong></div>
+        </div>
+        <div class="nitro-wrap"><div id="nitroBar"></div></div>
+        <div id="modeTag" class="mode-tag">☀️ KUN · O‘RTACHA</div>
+        <div id="menu" class="overlay">
+          <div class="card">
+            <div class="emoji">🏁</div>
+            <h1>ANDIJON POYGASI</h1>
+            <p>Poytug‘ ko‘chalari bo‘ylab 90 soniya! 🪙 tanga va ⭐ yulduz to‘pla.</p>
+            <div id="activeBoosts" class="active-boosts"></div>
+            <div class="diff">
+              <span>QIYINLIK</span>
+              <div class="diff-btns">
+                <button class="diff-btn" data-diff="easy">OSON</button>
+                <button class="diff-btn active" data-diff="normal">O‘RTACHA</button>
+                <button class="diff-btn" data-diff="hard">QIYIN</button>
+              </div>
+            </div>
+            <ul class="keys">
+              <li><b>← →</b> / <b>A D</b> — burilish</li>
+              <li><b>↑ / W</b> — gaz • <b>↓ / S</b> — tormoz</li>
+              <li><b>Probel</b> — NITRO ⚡ • <b>P</b> — pauza</li>
+            </ul>
+            <button id="startBtn" class="btn">BOSHLASH</button>
+          </div>
+        </div>
+        <div id="over" class="overlay hidden">
+          <div class="card">
+            <div id="overEmoji" class="emoji">💥</div>
+            <h1 id="overTitle">O‘YIN TUGADI</h1>
+            <p id="overMsg" class="sub"></p>
+            <p class="res">Ball: <b id="finalScore">0</b></p>
+            <p class="res">Yig‘ilgan: 🪙 <b id="finalCoins">0</b></p>
+            <p class="res">Rekord: <b id="finalBest">0</b></p>
+            <button id="restartBtn" class="btn">QAYTA BOSHLASH</button>
+          </div>
+        </div>
+        <div id="pause" class="overlay hidden">
+          <div class="card"><h1>PAUZA</h1><button id="resumeBtn" class="btn">DAVOM ETISH</button></div>
+        </div>
+      </div>
+      <div class="touch">
+        <button class="tbtn" data-key="left">◀</button>
+        <button class="tbtn" data-key="right">▶</button>
+        <button class="tbtn gas" data-key="up">▲ GAZ</button>
+        <button class="tbtn nitro" data-key="nitro">⚡</button>
+      </div>
+    </section>
+
+    <!-- CATCH -->
+    <section id="view-catch" class="view">
+      <div class="view-head">
+        <button class="back-btn" data-go="portal">← PORTAL</button>
+        <h2>🫓 NON USHLASH</h2>
+      </div>
+      <div class="stage">
+        <canvas id="catchCanvas" width="480" height="760"></canvas>
+        <div class="hud">
+          <div class="hud-item"><span>BALL</span><strong id="cScore">0</strong></div>
+          <div class="hud-item"><span>VAQT</span><strong id="cTimer">01:00</strong></div>
+          <div class="hud-item"><span>TANGA</span><strong id="cCoins">🪙 0</strong></div>
+          <div class="hud-item"><span>UMR</span><strong id="cLives">❤️❤️❤️</strong></div>
+        </div>
+        <div id="catchMenu" class="overlay">
+          <div class="card">
+            <div class="emoji">🫓</div>
+            <h1>NON USHLASH</h1>
+            <p>Savatni chapga-o‘ngga yuritib <b>🫓 non</b>, <b>☕ choy</b> va <b>🍉</b> ni tut! <b>🪨 tosh</b>ga tegmang.</p>
+            <ul class="keys">
+              <li>🫓 +10 ball • ☕ +20 • 🍉 +15</li>
+              <li>🪨 tosh = −1 umr • 60 soniya</li>
+            </ul>
+            <button id="cStart" class="btn">BOSHLASH</button>
+          </div>
+        </div>
+        <div id="catchOver" class="overlay hidden">
+          <div class="card">
+            <div class="emoji">🫓</div>
+            <h1 id="cOverTitle">O‘YIN TUGADI</h1>
+            <p class="res">Ball: <b id="cFinal">0</b></p>
+            <p class="res">Yig‘ilgan: 🪙 <b id="cFinalCoins">0</b></p>
+            <button id="cRestart" class="btn">QAYTA BOSHLASH</button>
+          </div>
+        </div>
+      </div>
+      <div class="touch">
+        <button class="tbtn" data-catch="left">◀ CHAP</button>
+        <button class="tbtn" data-catch="right">O‘NG ▶</button>
+      </div>
+    </section>
+
+    <!-- MEMORY -->
+    <section id="view-memory" class="view">
+      <div class="view-head">
+        <button class="back-btn" data-go="portal">← PORTAL</button>
+        <h2>🧠 XOTIRA O‘YINI</h2>
+      </div>
+      <div class="mem-info">
+        <span>Urinishlar: <b id="mTries">0</b></span>
+        <span>Juflar: <b id="mPairs">0 / 8</b></span>
+        <span>🪙 <b class="wallet-val">0</b></span>
+      </div>
+      <div id="memGrid" class="mem-grid"></div>
+      <div id="memMsg" class="mem-msg">Juftlarni toping — tanga oling! 🪙</div>
+      <button id="mRestart" class="btn mem-restart">YANGI O‘YIN</button>
+    </section>
+  </div>
+
+  <script>
+// Umumiy hamyon, do‘kon ma’lumotlari va sahifalar almashinuvi
+const CARS = [
+  { id: 'blue',    name: 'Ko‘k klassik',   color: '#2563eb', price: 0 },
+  { id: 'red',     name: 'Qizil sport',    color: '#ef4444', price: 120 },
+  { id: 'emerald', name: 'Zumrad',         color: '#10b981', price: 220 },
+  { id: 'gold',    name: 'Oltin mashina',  color: '#eab308', price: 300 },
+  { id: 'purple',  name: 'Tun farishtasi', color: '#a855f7', price: 380 },
+];
+const BOOSTS = [
+  { id: 'extraLife',   icon: '❤️', name: '+1 qo‘shimcha umr', desc: 'Poygada 4 ta umr bilan boshlaysiz', price: 150 },
+  { id: 'doubleNitro', icon: '⚡', name: 'Nitro ×2',           desc: 'Nitro ikki barobar sekin sarflanadi', price: 120 },
+  { id: 'magnet',      icon: '🧲', name: 'Tanga magniti',      desc: 'Tangalarni uzoqdan tortib oladi',   price: 180 },
+];
+
+const WALLET_KEY = 'andijon_oyinlar_wallet_v1';
+const wallet = {
+  coins: 0,
+  ownedCars: ['blue'],
+  selectedCar: 'blue',
+  boosts: { extraLife: 0, doubleNitro: 0, magnet: 0 },
+  best: { race: 0, catch: 0, memory: 0 },
+};
+try {
+  const saved = JSON.parse(localStorage.getItem(WALLET_KEY) || 'null');
+  if (saved) Object.assign(wallet, saved);
+} catch (e) {}
+
+function saveWallet() {
+  try { localStorage.setItem(WALLET_KEY, JSON.stringify(wallet)); } catch (e) {}
+}
+function addCoins(n) {
+  if (n <= 0) return;
+  wallet.coins += Math.floor(n);
+  saveWallet(); renderWallet();
+}
+function spendCoins(n) {
+  if (wallet.coins < n) return false;
+  wallet.coins -= n;
+  saveWallet(); renderWallet();
+  return true;
+}
+function carColor() {
+  return (CARS.find(c => c.id === wallet.selectedCar) || CARS[0]).color;
+}
+function renderWallet() {
+  document.querySelectorAll('.wallet-val').forEach(e => e.textContent = wallet.coins);
+}
+function showView(name) {
+  document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + name));
+  currentView = name;
+  document.querySelectorAll('.portal-card').forEach(c => c.classList.toggle('active', c.dataset.view === name));
+  if (name !== 'race' && typeof stopMusic === 'function') stopMusic();
+  if (name !== 'race' && typeof pauseRace === 'function') pauseRace();
+  if (name === 'shop' && typeof renderShop === 'function') renderShop();
+  if (name === 'memory' && typeof initMemory === 'function') initMemory();
+  if (name === 'catch' && typeof resetCatch === 'function') resetCatch();
+  if (name === 'portal' && typeof renderPortal === 'function') renderPortal();
+}
+let currentView = 'portal';
+
+document.addEventListener('DOMContentLoaded', () => {
+  renderWallet();
+  showView('portal');
+});
+
+</script>
+  <script>
+// Andijon Poygasi — egri yo‘l, kun/tun, vaqt cheklovi va sovrinlar bilan
+const canvas = document.getElementById('game');
+const ctx = canvas.getContext('2d');
+const W = canvas.width, H = canvas.height;
+
+const ROAD_W = 340, LANES = 4, LANE_W = ROAD_W / LANES;
+const PX_PER_KMH = 3.1;
+const TIME_LIMIT = 90;
+
+const THEMES = {
+  day: {
+    grass1: '#2e7d32', grass2: '#388e3c', road: '#334155', roadEdge: '#1e293b',
+    tree1: '#1b5e20', tree2: '#2e7d32', trunk: '#5d4037',
+    signBg: '#14532d', signText: '#f8fafc', dash: '#f8fafc',
+    curbA: '#f8fafc', curbB: '#ef4444', mult: 1, tag: '☀️ KUN',
+  },
+  night: {
+    grass1: '#10241a', grass2: '#163324', road: '#1b2436', roadEdge: '#0b1120',
+    tree1: '#0b2b16', tree2: '#12401f', trunk: '#3e2723',
+    signBg: '#0c4a6e', signText: '#7dd3fc', dash: '#94a3b8',
+    curbA: '#94a3b8', curbB: '#991b1b', mult: 1.5, tag: '🌙 TUN ×1,5',
+  },
+};
+
+const DIFFICULTY = {
+  easy:   { label: 'OSON',     spawn: 1.30, speedMul: 0.75, curveMul: 0.55, scoreMul: 0.85 },
+  normal: { label: 'O‘RTACHA', spawn: 1.00, speedMul: 1.00, curveMul: 1.00, scoreMul: 1.00 },
+  hard:   { label: 'QIYIN',    spawn: 0.72, speedMul: 1.25, curveMul: 1.35, scoreMul: 1.35 },
+};
+
+const SIGNS = ['POYTUG‘', 'ANDIJON', 'CHOYXONA', 'NONVOY', 'BOZOR', 'BENZIN',
+  'Poytug‘ →', '← Andijon', 'MASHINA YUVISH', 'SOG‘LOM HAVO'];
+const SHOPS = ['CHOYXONA', 'NONVOY', 'DO‘KON', 'SALON'];
+const CAR_COLORS = ['#ef4444', '#f59e0b', '#a855f7', '#14b8a6', '#e2e8f0', '#f43f5e'];
+
+const el = {
+  score: document.getElementById('score'),
+  speed: document.getElementById('speed'),
+  timer: document.getElementById('timer'),
+  best: document.getElementById('best'),
+  lives: document.getElementById('lives'),
+  nitro: document.getElementById('nitroBar'),
+  modeTag: document.getElementById('modeTag'),
+  menu: document.getElementById('menu'),
+  over: document.getElementById('over'),
+  pause: document.getElementById('pause'),
+  overEmoji: document.getElementById('overEmoji'),
+  overTitle: document.getElementById('overTitle'),
+  overMsg: document.getElementById('overMsg'),
+  finalScore: document.getElementById('finalScore'),
+  finalCoins: document.getElementById('finalCoins'),
+  finalBest: document.getElementById('finalBest'),
+  activeBoosts: document.getElementById('activeBoosts'),
+  soundBtn: document.getElementById('soundBtn'),
+  themeBtn: document.getElementById('themeBtn'),
+  musicBtn: document.getElementById('musicBtn'),
+};
+
+let state = 'menu', keys = {}, theme = 'day', difficulty = 'normal';
+let roadScroll = 0, sceneDist = 0, score = 0, raceCoins = 0;
+let activeBoost = { extraLife: false, doubleNitro: false, magnet: false };
+let lives = 3, nitro = 100, invuln = 0, shake = 0, flash = 0;
+let timeLeft = TIME_LIMIT, nextMilestone = 1000, lastBeepSec = 99;
+let traffic = [], pickups = [], props = [], particles = [], floats = [];
+let spawnTimer = 0.5, pickupTimer = 1.8, propTimer = 0, lastFrame = 0;
+let soundOn = true, musicOn = true, audio = null;
+let musicTimer = null, musicStep = 0, engineOsc = null, engineGain = null;
+
+function refreshTag() { el.modeTag.textContent = `${THEMES[theme].tag} · ${DIFFICULTY[difficulty].label}`; }
+refreshTag();
+
+// --- Ovoz ---
+function initAudio() {
+  if (!audio) {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (AC) audio = new AC();
+  }
+  if (audio && audio.state === 'suspended') audio.resume();
+}
+function beep(freq, dur = 0.12, type = 'square', vol = 0.06) {
+  if (!soundOn || !audio) return;
+  const o = audio.createOscillator(), g = audio.createGain();
+  o.type = type; o.frequency.setValueAtTime(freq, audio.currentTime);
+  g.gain.setValueAtTime(vol, audio.currentTime);
+  g.gain.exponentialRampToValueAtTime(0.001, audio.currentTime + dur);
+  o.connect(g); g.connect(audio.destination);
+  o.start(); o.stop(audio.currentTime + dur);
+}
+el.soundBtn.addEventListener('click', () => {
+  soundOn = !soundOn;
+  el.soundBtn.textContent = soundOn ? '🔊' : '🔇';
+  if (soundOn) { initAudio(); beep(660, 0.08); }
+});
+el.musicBtn.addEventListener('click', () => {
+  musicOn = !musicOn;
+  el.musicBtn.textContent = musicOn ? '🎵' : '🔕';
+  initAudio();
+  if (musicOn && state === 'playing') startMusic();
+  else stopMusic();
+});
+el.themeBtn.addEventListener('click', () => {
+  theme = theme === 'day' ? 'night' : 'day';
+  document.body.classList.toggle('night', theme === 'night');
+  el.themeBtn.textContent = theme === 'day' ? '🌞' : '🌙';
+  refreshTag();
+  initAudio(); beep(theme === 'night' ? 440 : 720, 0.12, 'triangle');
+});
+
+// --- Musiqa va dvigatel ovozi (Web Audio, tashqi faylsiz) ---
+const BASS = [110, 110, 130.81, 146.83, 110, 110, 164.81, 146.83];
+const LEAD = [440, 523.25, 659.25, 523.25, 587.33, 659.25, 783.99, 659.25];
+function tone(freq, dur, type, vol, endFreq = null) {
+  if (!audio) return;
+  const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime;
+  o.type = type; o.frequency.setValueAtTime(freq, t);
+  if (endFreq) o.frequency.exponentialRampToValueAtTime(endFreq, t + dur);
+  g.gain.setValueAtTime(vol, t);
+  g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+  o.connect(g); g.connect(audio.destination);
+  o.start(); o.stop(t + dur);
+}
+function musicTick() {
+  if (!musicOn || state !== 'playing' || !audio) return;
+  const i = musicStep % 8;
+  tone(BASS[i], 0.14, 'triangle', 0.045);
+  if (i % 2 === 0) tone(LEAD[i], 0.11, 'square', 0.018);
+  if (i === 0 || i === 4) tone(95, 0.12, 'sine', 0.07, 42);
+  if (i % 2 === 1) tone(5200, 0.03, 'square', 0.008);
+  musicStep++;
+  musicTimer = setTimeout(musicTick, Math.max(105, 165 - player.speed * 0.28));
+}
+function startMusic() {
+  stopMusic();
+  if (!musicOn || !audio || state !== 'playing') return;
+  try {
+    engineOsc = audio.createOscillator();
+    engineGain = audio.createGain();
+    engineOsc.type = 'sawtooth';
+    engineOsc.frequency.value = 55;
+    engineGain.gain.value = 0.012;
+    engineOsc.connect(engineGain); engineGain.connect(audio.destination);
+    engineOsc.start();
+  } catch (e) { engineOsc = null; }
+  musicTick();
+}
+function stopMusic() {
+  if (musicTimer) { clearTimeout(musicTimer); musicTimer = null; }
+  if (engineOsc) { try { engineOsc.stop(); engineOsc.disconnect(); } catch (e) {} engineOsc = null; engineGain = null; }
+}
+
+// --- Boshqaruv ---
+const MAP = {
+  ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right',
+  ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down', Space: 'nitro',
+};
+addEventListener('keydown', e => {
+  if (e.code === 'KeyN') el.themeBtn.click();
+  if (currentView !== 'race') return;
+  const k = MAP[e.code];
+  if (k) { keys[k] = true; e.preventDefault(); }
+  if (e.code === 'KeyP' || e.code === 'Escape') togglePause();
+  if (e.code === 'Enter' && state !== 'playing') start();
+});
+addEventListener('keyup', e => { const k = MAP[e.code]; if (k) keys[k] = false; });
+document.querySelectorAll('.tbtn[data-key]').forEach(btn => {
+  const k = btn.dataset.key;
+  btn.addEventListener('pointerdown', e => { e.preventDefault(); keys[k] = true; btn.classList.add('pressed'); initAudio(); });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev =>
+    btn.addEventListener(ev, e => { e.preventDefault(); keys[k] = false; btn.classList.remove('pressed'); }));
+});
+document.getElementById('startBtn').addEventListener('click', start);
+document.getElementById('restartBtn').addEventListener('click', start);
+document.getElementById('resumeBtn').addEventListener('click', togglePause);
+document.querySelectorAll('.diff-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    difficulty = btn.dataset.diff;
+    document.querySelectorAll('.diff-btn').forEach(b => b.classList.toggle('active', b === btn));
+    refreshTag(); initAudio(); beep(620, 0.07, 'triangle');
+  });
+});
+
+function togglePause() {
+  if (state === 'playing') { state = 'paused'; el.pause.classList.remove('hidden'); stopMusic(); }
+  else if (state === 'paused') { state = 'playing'; el.pause.classList.add('hidden'); lastFrame = performance.now(); startMusic(); }
+}
+function pauseRace() {
+  if (state === 'playing') { state = 'paused'; stopMusic(); }
+}
+function renderActiveBoosts() {
+  const list = [];
+  if (wallet.boosts.extraLife > 0) list.push('❤️ +1 umr');
+  if (wallet.boosts.doubleNitro > 0) list.push('⚡ Nitro ×2');
+  if (wallet.boosts.magnet > 0) list.push('🧲 Magnit');
+  el.activeBoosts.textContent = list.length ? 'Faol: ' + list.join('  •  ') : '';
+}
+function start() {
+  if (currentView !== 'race') return;
+  initAudio(); beep(520, 0.1, 'triangle');
+  state = 'playing';
+  activeBoost = {
+    extraLife: wallet.boosts.extraLife > 0,
+    doubleNitro: wallet.boosts.doubleNitro > 0,
+    magnet: wallet.boosts.magnet > 0,
+  };
+  if (activeBoost.extraLife) wallet.boosts.extraLife--;
+  if (activeBoost.doubleNitro) wallet.boosts.doubleNitro--;
+  if (activeBoost.magnet) wallet.boosts.magnet--;
+  saveWallet(); renderActiveBoosts();
+  score = 0; raceCoins = 0; lives = 3 + (activeBoost.extraLife ? 1 : 0);
+  nitro = 100; invuln = 0; shake = 0; flash = 0;
+  timeLeft = TIME_LIMIT; nextMilestone = 1000; lastBeepSec = 99;
+  traffic = []; pickups = []; particles = []; floats = [];
+  spawnTimer = 0.5; pickupTimer = 1.2; propTimer = 0;
+  props = Array.from({ length: 9 }, (_, i) => makeProp(-i * 95));
+  player.px = ROAD_W / 2; player.speed = 90; player.tilt = 0; player.color = carColor();
+  el.menu.classList.add('hidden'); el.over.classList.add('hidden'); el.pause.classList.add('hidden');
+  startMusic();
+  lastFrame = performance.now();
+}
+function endGame(reason) {
+  state = 'over';
+  stopMusic();
+  if (reason === 'time') {
+    score += 500 * THEMES[theme].mult;
+    floats.push({ x: W / 2, y: H / 2, text: '+500 VAQT BONUSI!', color: '#fde047', life: 1.6 });
+    beep(880, 0.2, 'triangle'); setTimeout(() => beep(1174, 0.3, 'triangle'), 160);
+    el.overEmoji.textContent = '🏆';
+    el.overTitle.textContent = 'VAQT TUGADI!';
+    el.overMsg.textContent = '90 soniyani muvaffaqiyatli bosib o‘tdingiz! +500 bonus';
+  } else {
+    beep(140, 0.45, 'sawtooth', 0.09);
+    el.overEmoji.textContent = '💥';
+    el.overTitle.textContent = 'O‘YIN TUGADI';
+    el.overMsg.textContent = 'Umr tugadi. Yana bir urinib ko‘ring!';
+  }
+  const earned = Math.floor(score / 250);
+  addCoins(earned); raceCoins += earned;
+  if (Math.floor(score) > wallet.best.race) {
+    wallet.best.race = Math.floor(score); saveWallet();
+    document.querySelectorAll('.best-race').forEach(e => e.textContent = wallet.best.race);
+  }
+  el.finalScore.textContent = Math.floor(score);
+  el.finalCoins.textContent = raceCoins;
+  el.finalBest.textContent = wallet.best.race;
+  el.best.textContent = wallet.best.race;
+  el.over.classList.remove('hidden');
+}
+
+const player = { px: ROAD_W / 2, y: H - 135, w: 44, h: 80, speed: 0, tilt: 0 };
+
+// Egri yo‘l: uzoqlikka qarab markaz siljiydi, o‘yinchi yonida esa markazda qoladi
+function curveAt(d) { return (0.8 * Math.sin(d * 0.0014) + 0.35 * Math.sin(d * 0.0037 + 1.4)) * DIFFICULTY[difficulty].curveMul; }
+function roadCenter(y) {
+  const t = Math.max(0, (H - y) / H);
+  return W / 2 + curveAt(sceneDist) * 115 * Math.pow(t, 1.65);
+}
+function screenX(y, relX) { return roadCenter(y) + (relX - ROAD_W / 2); }
+function laneRelX(lane) { return lane * LANE_W + LANE_W / 2; }
+
+function makeProp(y) {
+  const side = Math.random() < 0.5 ? -1 : 1;
+  const r = Math.random();
+  const type = r < 0.52 ? 'tree' : r < 0.78 ? 'sign' : 'shop';
+  return {
+    y, side, type,
+    offset: 38 + Math.random() * 48,
+    text: type === 'sign' ? SIGNS[Math.floor(Math.random() * SIGNS.length)]
+      : type === 'shop' ? SHOPS[Math.floor(Math.random() * SHOPS.length)] : '',
+    color: ['#dc2626', '#d97706', '#0ea5e9', '#7c3aed'][Math.floor(Math.random() * 4)],
+  };
+}
+function spawnCar() {
+  const lane = Math.floor(Math.random() * LANES);
+  const x = laneRelX(lane);
+  if (traffic.some(c => Math.abs(c.x - x) < 30 && c.y < 230)) return;
+  traffic.push({ x, y: -120, w: 42, h: 78, speed: (55 + Math.random() * 65) * DIFFICULTY[difficulty].speedMul,
+    color: CAR_COLORS[Math.floor(Math.random() * CAR_COLORS.length)], passed: false });
+}
+function spawnPickup() {
+  const x = laneRelX(Math.floor(Math.random() * LANES));
+  if (traffic.some(c => Math.abs(c.x - x) < 40 && c.y < 80)) return;
+  pickups.push({ x, y: -60, type: Math.random() < 0.68 ? 'coin' : 'star', spin: Math.random() * 6 });
+}
+function burst(x, y, color, n = 16) {
+  for (let i = 0; i < n; i++) {
+    const a = Math.random() * Math.PI * 2, s = 40 + Math.random() * 170;
+    particles.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s,
+      life: 0.4 + Math.random() * 0.4, color });
+  }
+}
+function floatText(x, y, text, color = '#fde047') { floats.push({ x, y, text, color, life: 1.1 }); }
+
+// --- Yangilash ---
+function update(dt) {
+  const D = DIFFICULTY[difficulty];
+  const mult = THEMES[theme].mult;
+  const boost = keys.nitro && nitro > 1;
+  if (boost) { nitro = Math.max(0, nitro - 42 * dt / (activeBoost.doubleNitro ? 2 : 1)); if (Math.random() < 0.5) burst(player.px, player.y + 42, '#38bdf8', 1); }
+  else nitro = Math.min(100, nitro + 9 * dt);
+
+  if (keys.up) player.speed += 150 * dt;
+  else if (keys.down) player.speed -= 200 * dt;
+  else player.speed += (95 - player.speed) * 1.1 * dt;
+  if (boost) player.speed += 90 * dt;
+  player.speed = Math.max(25, Math.min(boost ? 260 : 215, player.speed));
+  if (engineOsc && audio) engineOsc.frequency.setTargetAtTime(55 + player.speed * 0.55, audio.currentTime, 0.08);
+
+  const steer = (keys.right ? 1 : 0) - (keys.left ? 1 : 0);
+  player.px += steer * (230 + player.speed * 0.55) * dt;
+  player.px -= curveAt(sceneDist) * (player.speed / 150) * 34 * dt; // egrida markazdan itarish
+  player.tilt += (steer * 0.14 - player.tilt) * 10 * dt;
+  player.px = Math.max(player.w / 2 + 4, Math.min(ROAD_W - player.w / 2 - 4, player.px));
+
+  const scroll = player.speed * PX_PER_KMH * dt;
+  roadScroll += scroll;
+  sceneDist += scroll;
+  timeLeft -= dt;
+  const sec = Math.ceil(timeLeft);
+  if (sec <= 10 && sec >= 0 && sec !== lastBeepSec) { lastBeepSec = sec; beep(660, 0.07, 'triangle'); }
+  if (timeLeft <= 0) { timeLeft = 0; updateHUD(); endGame('time'); return; }
+
+  score += (player.speed / 100) * 14 * dt * mult * D.scoreMul;
+  if (score >= nextMilestone) {
+    score += 200 * mult;
+    floatText(screenX(player.y, player.px), player.y - 70, `+${Math.round(200 * mult)} BONUS!`, '#4ade80');
+    beep(1046, 0.16, 'triangle'); beep(1318, 0.18, 'triangle');
+    nextMilestone += 1000;
+  }
+
+  spawnTimer -= dt;
+  if (spawnTimer <= 0) {
+    spawnCar();
+    spawnTimer = (Math.max(0.32, 1.05 - player.speed / 380) + Math.random() * 0.35) * D.spawn;
+  }
+  pickupTimer -= dt;
+  if (pickupTimer <= 0) { spawnPickup(); pickupTimer = 1.4 + Math.random() * 1.6; }
+  propTimer -= dt;
+  if (propTimer <= 0) { props.push(makeProp(-40)); propTimer = 0.32; }
+
+  invuln = Math.max(0, invuln - dt);
+  shake = Math.max(0, shake - dt * 28);
+  flash = Math.max(0, flash - dt * 2.5);
+
+  const pScreenX = screenX(player.y, player.px);
+
+  for (let i = traffic.length - 1; i >= 0; i--) {
+    const c = traffic[i];
+    c.y += (player.speed - c.speed) * PX_PER_KMH * dt;
+    const dx = Math.abs(c.x - player.px), dy = Math.abs(c.y - player.y);
+    if (dx < (c.w + player.w) / 2 - 8 && dy < (c.h + player.h) / 2 - 10 && invuln <= 0) {
+      lives--; invuln = 1.7; shake = 12; flash = 1;
+      player.speed = Math.max(40, player.speed * 0.45);
+      burst(screenX(c.y, c.x), c.y, '#fbbf24', 26);
+      floatText(pScreenX, player.y - 55, 'URILDI!', '#f87171');
+      beep(120, 0.28, 'sawtooth', 0.1);
+      if (lives <= 0) { updateHUD(); endGame('crash'); return; }
+    } else if (!c.passed && c.y > player.y + 70) {
+      c.passed = true;
+      if (dx < 85) {
+        score += 60 * mult; nitro = Math.min(100, nitro + 14);
+        floatText(pScreenX, player.y - 55, 'YAQIN! +60', '#38bdf8');
+        beep(880, 0.07, 'triangle');
+      }
+    }
+    if (c.y > H + 160 || c.y < -260) traffic.splice(i, 1);
+  }
+
+  for (let i = pickups.length - 1; i >= 0; i--) {
+    const p = pickups[i];
+    p.y += player.speed * PX_PER_KMH * dt * 0.55;
+    p.spin += dt * 5;
+    const dx = Math.abs(p.x - player.px), dy = Math.abs(p.y - player.y);
+    const grab = activeBoost.magnet ? 95 : 42;
+    if (dx < grab && dy < (activeBoost.magnet ? 85 : 55)) {
+      if (p.type === 'coin') {
+        score += 100 * mult; nitro = Math.min(100, nitro + 20);
+        addCoins(2); raceCoins += 2;
+        floatText(screenX(p.y, p.x), p.y - 25, `🪙 +2 HAMYON`, '#fde047');
+        beep(990, 0.1, 'triangle');
+      } else {
+        score += 250 * mult;
+        addCoins(4); raceCoins += 4;
+        if (lives < 3) { lives++; floatText(screenX(p.y, p.x), p.y - 25, '⭐ +1 UMR!', '#4ade80'); }
+        else { score += 150 * mult; floatText(screenX(p.y, p.x), p.y - 25, '⭐ +4 HAMYON!', '#38bdf8'); }
+        beep(1174, 0.16, 'triangle');
+      }
+      burst(screenX(p.y, p.x), p.y, p.type === 'coin' ? '#fde047' : '#38bdf8', 10);
+      pickups.splice(i, 1); continue;
+    }
+    if (p.y > H + 80) pickups.splice(i, 1);
+  }
+
+  for (const pr of props) pr.y += scroll;
+  props = props.filter(pr => pr.y < H + 260);
+
+  for (let i = particles.length - 1; i >= 0; i--) {
+    const p = particles[i];
+    p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt;
+    if (p.life <= 0) particles.splice(i, 1);
+  }
+  for (let i = floats.length - 1; i >= 0; i--) {
+    const f = floats[i]; f.y -= 42 * dt; f.life -= dt;
+    if (f.life <= 0) floats.splice(i, 1);
+  }
+  updateHUD();
+}
+function updateHUD() {
+  el.score.textContent = Math.floor(score);
+  el.speed.innerHTML = `${Math.round(player.speed)} <small>km/h</small>`;
+  const m = Math.floor(Math.max(0, timeLeft) / 60), s = Math.floor(Math.max(0, timeLeft) % 60);
+  el.timer.textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+  el.timer.parentElement.classList.toggle('urgent', timeLeft <= 10 && state === 'playing');
+  el.best.textContent = Math.max(best, Math.floor(score));
+  el.lives.textContent = '❤️'.repeat(lives) + '🖤'.repeat(Math.max(0, 3 - lives));
+  el.nitro.style.width = nitro + '%';
+}
+
+// --- Chizish ---
+function roundRect(x, y, w, h, r) { ctx.beginPath(); ctx.roundRect(x, y, w, h, r); ctx.fill(); }
+function drawCar(x, y, w, h, color, tilt = 0, isPlayer = false) {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(tilt);
+  ctx.fillStyle = 'rgba(0,0,0,.28)'; roundRect(-w / 2 + 5, -h / 2 + 7, w, h, 10);
+  ctx.fillStyle = '#0f172a';
+  roundRect(-w / 2 - 4, -h / 2 + 10, 7, 18, 3); roundRect(w / 2 - 3, -h / 2 + 10, 7, 18, 3);
+  roundRect(-w / 2 - 4, h / 2 - 28, 7, 18, 3); roundRect(w / 2 - 3, h / 2 - 28, 7, 18, 3);
+  ctx.fillStyle = color; roundRect(-w / 2, -h / 2, w, h, 9);
+  if (isPlayer) { ctx.fillStyle = '#f8fafc'; ctx.fillRect(-4, -h / 2 + 3, 8, h - 6); }
+  ctx.fillStyle = '#0ea5e9'; roundRect(-w / 2 + 6, -h / 2 + 20, w - 12, 20, 4);
+  ctx.fillStyle = '#38bdf8'; roundRect(-w / 2 + 7, -h / 2 + 42, w - 14, 14, 3);
+  ctx.fillStyle = '#fef08a'; roundRect(-w / 2 + 5, -h / 2 + 2, 9, 5, 2); roundRect(w / 2 - 14, -h / 2 + 2, 9, 5, 2);
+  ctx.fillStyle = '#ef4444'; roundRect(-w / 2 + 5, h / 2 - 7, 9, 5, 2); roundRect(w / 2 - 14, h / 2 - 7, 9, 5, 2);
+  ctx.restore();
+}
+function drawProp(pr, T) {
+  const x = screenX(pr.y, pr.side < 0 ? -pr.offset : ROAD_W + pr.offset);
+  const y = pr.y;
+  if (x < -90 || x > W + 90) return;
+  if (pr.type === 'tree') {
+    ctx.fillStyle = T.trunk; ctx.fillRect(x - 4, y + 16, 8, 22);
+    ctx.fillStyle = T.tree1; ctx.beginPath(); ctx.arc(x, y + 10, 21, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = T.tree2; ctx.beginPath(); ctx.arc(x - 6, y + 4, 12, 0, Math.PI * 2); ctx.fill();
+  } else if (pr.type === 'sign') {
+    ctx.fillStyle = '#64748b'; ctx.fillRect(x - 3, y + 10, 6, 26);
+    ctx.fillStyle = T.signBg; roundRect(x - 42, y - 12, 84, 28, 5);
+    ctx.fillStyle = T.signText; ctx.font = 'bold 10px Arial'; ctx.textAlign = 'center';
+    ctx.fillText(pr.text, x, y + 6);
+  } else {
+    ctx.fillStyle = '#475569'; roundRect(x - 38, y - 20, 76, 52, 4);
+    ctx.fillStyle = pr.color; ctx.fillRect(x - 40, y - 22, 80, 12);
+    ctx.fillStyle = '#f8fafc';
+    for (let i = 0; i < 6; i++) ctx.fillRect(x - 40 + i * 14, y - 22, 7, 12);
+    ctx.fillStyle = theme === 'night' ? '#fde68a' : '#e2e8f0';
+    ctx.fillRect(x - 24, y - 4, 48, 20);
+    ctx.fillStyle = '#0f172a'; ctx.font = 'bold 9px Arial'; ctx.textAlign = 'center';
+    ctx.fillText(pr.text, x, y + 10);
+  }
+}
+function draw() {
+  const T = THEMES[theme];
+  ctx.save();
+  if (shake > 0) ctx.translate((Math.random() - .5) * shake, (Math.random() - .5) * shake);
+
+  // Yo‘l bo‘laklari (egri)
+  for (let y = 0; y < H; y += 6) {
+    const c = roadCenter(y + 3);
+    const L = c - ROAD_W / 2, R = c + ROAD_W / 2;
+    const stripe = Math.floor((y - roadScroll * 0.7) / 110) % 2 === 0;
+    ctx.fillStyle = stripe ? T.grass1 : T.grass2;
+    ctx.fillRect(0, y, Math.max(0, L), 7);
+    ctx.fillRect(R, y, Math.max(0, W - R), 7);
+    ctx.fillStyle = T.road;
+    ctx.fillRect(L, y, ROAD_W, 7);
+    ctx.fillStyle = T.roadEdge;
+    ctx.fillRect(L, y, 5, 7); ctx.fillRect(R - 5, y, 5, 7);
+    // chet chiziqlar
+    const curb = Math.floor((y - roadScroll) / 44) % 2 === 0 ? T.curbA : T.curbB;
+    ctx.fillStyle = curb;
+    ctx.fillRect(L - 8, y, 6, 7); ctx.fillRect(R + 2, y, 6, 7);
+    // bo‘lak chiziqlari
+    const dash = ((y - roadScroll) % 90 + 90) % 90;
+    if (dash < 46) {
+      ctx.fillStyle = T.dash;
+      for (let l = 1; l < LANES; l++) ctx.fillRect(L + l * LANE_W - 2, y, 4, 7);
+    }
+  }
+
+  // Yo‘l bo‘yidagi narsalar
+  for (const pr of props) drawProp(pr, T);
+
+  // Sovrinlar
+  for (const p of pickups) {
+    const x = screenX(p.y, p.x), y = p.y;
+    if (p.type === 'coin') {
+      ctx.save(); ctx.translate(x, y); ctx.scale(Math.max(0.35, Math.abs(Math.cos(p.spin))), 1);
+      ctx.fillStyle = '#f59e0b'; ctx.beginPath(); ctx.arc(0, 0, 14, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.arc(0, 0, 10, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#b45309'; ctx.font = 'bold 12px Arial'; ctx.textAlign = 'center'; ctx.fillText('$', 0, 4);
+      ctx.restore();
+    } else {
+      ctx.save(); ctx.translate(x, y); ctx.rotate(Math.sin(p.spin) * 0.2);
+      ctx.shadowColor = '#38bdf8'; ctx.shadowBlur = 14;
+      ctx.fillStyle = '#38bdf8'; ctx.beginPath();
+      for (let i = 0; i < 10; i++) {
+        const a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? 7 : 15;
+        i ? ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r) : ctx.moveTo(Math.cos(a) * r, Math.sin(a) * r);
+      }
+      ctx.closePath(); ctx.fill(); ctx.restore();
+    }
+  }
+
+  // Dushman mashinalar
+  for (const c of traffic) drawCar(screenX(c.y, c.x), c.y, c.w, c.h, c.color);
+
+  // Faralar (tun)
+  if (theme === 'night') {
+    const sx = screenX(player.y, player.px);
+    const g = ctx.createRadialGradient(sx, player.y - 30, 8, sx, player.y - 130, 190);
+    g.addColorStop(0, 'rgba(254,240,138,.42)'); g.addColorStop(1, 'rgba(254,240,138,0)');
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.moveTo(sx - 16, player.y - 30);
+    ctx.lineTo(sx - 115, player.y - 250); ctx.lineTo(sx + 115, player.y - 250);
+    ctx.lineTo(sx + 16, player.y - 30); ctx.closePath(); ctx.fill();
+  }
+
+  // Zarralar
+  for (const p of particles) {
+    ctx.globalAlpha = Math.max(0, p.life * 1.8); ctx.fillStyle = p.color;
+    ctx.fillRect(p.x - 3, p.y - 3, 6, 6);
+  }
+  ctx.globalAlpha = 1;
+
+  // O‘yinchi
+  const psx = screenX(player.y, player.px);
+  if (invuln <= 0 || Math.floor(invuln * 12) % 2 === 0) {
+    drawCar(psx, player.y, player.w, player.h, player.color || carColor(), player.tilt, true);
+  }
+  if (keys.nitro && nitro > 1 && state === 'playing') {
+    ctx.fillStyle = '#38bdf8'; ctx.beginPath();
+    ctx.moveTo(psx - 10, player.y + 40); ctx.lineTo(psx + 10, player.y + 40);
+    ctx.lineTo(psx, player.y + 62 + Math.random() * 18); ctx.closePath(); ctx.fill();
+  }
+
+  // Suvoralar / ball yozuvlari
+  for (const f of floats) {
+    ctx.globalAlpha = Math.max(0, Math.min(1, f.life * 1.5));
+    ctx.font = 'bold 17px Arial'; ctx.textAlign = 'center';
+    ctx.strokeStyle = 'rgba(0,0,0,.7)'; ctx.lineWidth = 3;
+    ctx.strokeText(f.text, f.x, f.y); ctx.fillStyle = f.color; ctx.fillText(f.text, f.x, f.y);
+  }
+  ctx.globalAlpha = 1;
+
+  if (flash > 0) { ctx.fillStyle = `rgba(239,68,68,${flash * 0.35})`; ctx.fillRect(0, 0, W, H); }
+  ctx.restore();
+}
+
+// Asosiy animatsiya sikli games.js dagi tick() da chaqiriladi
+
+</script>
+  <script>
+// Portal tugmalari, tanga do‘koni, «Non ushlash» va «Xotira» o‘yinlari
+document.querySelectorAll('[data-go]').forEach(b => {
+  b.addEventListener('click', () => { initAudio(); beep(650, 0.08, 'triangle'); showView(b.dataset.go); });
+});
+
+// --- DO‘KON ---
+function renderShop() {
+  const carList = document.getElementById('carList');
+  const boostList = document.getElementById('boostList');
+  carList.innerHTML = '';
+  for (const c of CARS) {
+    const owned = wallet.ownedCars.includes(c.id);
+    const selected = wallet.selectedCar === c.id;
+    const div = document.createElement('div');
+    div.className = 'shop-item' + (selected ? ' selected' : '');
+    div.innerHTML = `<div class="swatch" style="background:${c.color}">🚗</div>
+      <div class="si-body"><h4>${c.name}</h4><p>${selected ? 'Tanlangan' : owned ? 'Sizniki' : 'Poyga mashinasi'}</p></div>`;
+    const btn = document.createElement('button');
+    btn.className = 'si-btn' + (owned && !selected ? ' owned' : '');
+    btn.textContent = selected ? '✅ TANLANGAN' : owned ? 'TANLASH' : `🪙 ${c.price}`;
+    btn.disabled = selected || (!owned && wallet.coins < c.price);
+    btn.addEventListener('click', () => {
+      if (!owned) { if (!spendCoins(c.price)) return; wallet.ownedCars.push(c.id); beep(880, 0.12, 'triangle'); }
+      wallet.selectedCar = c.id; saveWallet(); renderShop();
+    });
+    div.appendChild(btn); carList.appendChild(div);
+  }
+  boostList.innerHTML = '';
+  for (const b of BOOSTS) {
+    const div = document.createElement('div');
+    div.className = 'shop-item';
+    div.innerHTML = `<div class="swatch" style="background:#1e293b">${b.icon}</div>
+      <div class="si-body"><h4>${b.name}</h4><p>${b.desc} • omborda: ${wallet.boosts[b.id] || 0}</p></div>`;
+    const btn = document.createElement('button');
+    btn.className = 'si-btn';
+    btn.textContent = `🪙 ${b.price}`;
+    btn.disabled = wallet.coins < b.price;
+    btn.addEventListener('click', () => {
+      if (!spendCoins(b.price)) return;
+      wallet.boosts[b.id] = (wallet.boosts[b.id] || 0) + 1;
+      saveWallet(); beep(990, 0.12, 'triangle'); renderShop();
+    });
+    div.appendChild(btn); boostList.appendChild(div);
+  }
+}
+
+// --- NON USHLASH ---
+const cc = document.getElementById('catchCanvas'), cx = cc.getContext('2d');
+const CW = cc.width, CH = cc.height;
+const cEl = {
+  score: document.getElementById('cScore'), timer: document.getElementById('cTimer'),
+  coins: document.getElementById('cCoins'), lives: document.getElementById('cLives'),
+  menu: document.getElementById('catchMenu'), over: document.getElementById('catchOver'),
+  overTitle: document.getElementById('cOverTitle'),
+  final: document.getElementById('cFinal'), finalCoins: document.getElementById('cFinalCoins'),
+};
+let cState = 'menu', cScore = 0, cCoins = 0, cLives = 3, cTime = 60, cFall = 0;
+let basket = { x: CW / 2, y: CH - 70, w: 96, h: 26 };
+let items = [], cKeys = {};
+
+const CATCH_ITEMS = [
+  { icon: '🫓', pts: 10, coin: 1, bad: false, color: '#fde68a' },
+  { icon: '☕', pts: 20, coin: 2, bad: false, color: '#fb923c' },
+  { icon: '🍉', pts: 15, coin: 1, bad: false, color: '#f87171' },
+  { icon: '🪨', pts: 0, coin: 0, bad: true, color: '#94a3b8' },
+];
+document.querySelectorAll('[data-catch]').forEach(b => {
+  b.addEventListener('pointerdown', e => { e.preventDefault(); cKeys[b.dataset.catch] = true; b.classList.add('pressed'); initAudio(); });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev =>
+    b.addEventListener(ev, e => { e.preventDefault(); cKeys[b.dataset.catch] = false; b.classList.remove('pressed'); }));
+});
+addEventListener('keydown', e => {
+  if (currentView !== 'catch') return;
+  if (e.code === 'ArrowLeft' || e.code === 'KeyA') { cKeys.left = true; e.preventDefault(); }
+  if (e.code === 'ArrowRight' || e.code === 'KeyD') { cKeys.right = true; e.preventDefault(); }
+});
+addEventListener('keyup', e => {
+  if (e.code === 'ArrowLeft' || e.code === 'KeyA') cKeys.left = false;
+  if (e.code === 'ArrowRight' || e.code === 'KeyD') cKeys.right = false;
+});
+document.getElementById('cStart').addEventListener('click', startCatch);
+document.getElementById('cRestart').addEventListener('click', startCatch);
+
+function updateCatchHUD() {
+  cEl.score.textContent = cScore;
+  const m = Math.floor(Math.max(0, cTime) / 60), s = Math.floor(Math.max(0, cTime) % 60);
+  cEl.timer.textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+  cEl.timer.parentElement.classList.toggle('urgent', cTime <= 10 && cState === 'playing');
+  cEl.coins.textContent = '🪙 ' + cCoins;
+  cEl.lives.textContent = '❤️'.repeat(cLives) + '🖤'.repeat(Math.max(0, 3 - cLives));
+}
+function startCatch() {
+  initAudio(); beep(520, 0.1, 'triangle');
+  cState = 'playing'; cScore = 0; cCoins = 0; cLives = 3; cTime = 60; cFall = 0;
+  basket.x = CW / 2; items = [];
+  cEl.menu.classList.add('hidden'); cEl.over.classList.add('hidden');
+  updateCatchHUD();
+}
+function endCatch(timeUp) {
+  cState = 'over';
+  if (timeUp) { const bonus = 25; addCoins(bonus); cCoins += bonus; beep(880, 0.2, 'triangle'); }
+  else beep(140, 0.4, 'sawtooth', 0.08);
+  if (cScore > wallet.best.catch) { wallet.best.catch = cScore; saveWallet(); }
+  document.querySelectorAll('.best-catch').forEach(e => e.textContent = wallet.best.catch);
+  cEl.overTitle.textContent = timeUp ? 'VAQT TUGADI! 🏆' : 'O‘YIN TUGADI';
+  cEl.final.textContent = cScore;
+  cEl.finalCoins.textContent = cCoins;
+  updateCatchHUD(); cEl.over.classList.remove('hidden');
+}
+function resetCatch() { cState = 'menu'; cEl.menu.classList.remove('hidden'); cEl.over.classList.add('hidden'); }
+function updateCatch(dt) {
+  cTime -= dt;
+  if (cTime <= 0) { cTime = 0; endCatch(true); return; }
+  const dir = (cKeys.right ? 1 : 0) - (cKeys.left ? 1 : 0);
+  basket.x = Math.max(basket.w / 2 + 6, Math.min(CW - basket.w / 2 - 6, basket.x + dir * 380 * dt));
+  cFall = Math.min(1.9, cFall + dt * 0.14);
+  if (Math.random() < dt * (1.7 + cFall * 0.9)) {
+    const it = CATCH_ITEMS[Math.floor(Math.random() * CATCH_ITEMS.length)];
+    items.push({ ...it, x: 40 + Math.random() * (CW - 80), y: -40, speed: 170 + cFall * 120 + Math.random() * 40, spin: 0 });
+  }
+  for (let i = items.length - 1; i >= 0; i--) {
+    const it = items[i];
+    it.y += it.speed * dt; it.spin += dt * 2;
+    const hit = Math.abs(it.x - basket.x) < basket.w / 2 + 10 && it.y > basket.y - 22 && it.y < basket.y + 22;
+    if (hit) {
+      if (it.bad) {
+        cLives--; beep(120, 0.25, 'sawtooth', 0.09);
+        if (cLives <= 0) { items.splice(i, 1); updateCatchHUD(); endCatch(false); return; }
+      } else {
+        cScore += it.pts; addCoins(it.coin); cCoins += it.coin;
+        beep(it.pts >= 20 ? 1046 : 880, 0.09, 'triangle');
+      }
+      items.splice(i, 1); continue;
+    }
+    if (it.y > CH + 50) items.splice(i, 1);
+  }
+  updateCatchHUD();
+}
+function drawCatch() {
+  const T = THEMES[theme];
+  cx.fillStyle = T.grass1; cx.fillRect(0, 0, CW, CH);
+  cx.fillStyle = T.grass2;
+  for (let y = 0; y < CH; y += 120) cx.fillRect(0, y, CW, 60);
+  // dasturxon
+  cx.fillStyle = '#78350f'; cx.fillRect(0, CH - 100, CW, 100);
+  cx.fillStyle = '#92400e'; cx.fillRect(0, CH - 100, CW, 10);
+  for (const it of items) {
+    cx.save(); cx.translate(it.x, it.y); cx.rotate(Math.sin(it.spin) * 0.15);
+    cx.font = '38px Arial'; cx.textAlign = 'center'; cx.textBaseline = 'middle';
+    cx.fillText(it.icon, 0, 0); cx.restore();
+  }
+  // savat
+  cx.fillStyle = '#b45309';
+  cx.beginPath();
+  cx.moveTo(basket.x - basket.w / 2, basket.y - 12);
+  cx.lineTo(basket.x + basket.w / 2, basket.y - 12);
+  cx.lineTo(basket.x + basket.w / 2 - 12, basket.y + basket.h);
+  cx.lineTo(basket.x - basket.w / 2 + 12, basket.y + basket.h);
+  cx.closePath(); cx.fill();
+  cx.strokeStyle = '#fbbf24'; cx.lineWidth = 4; cx.stroke();
+  cx.font = 'bold 15px Arial'; cx.fillStyle = '#fef3c7'; cx.textAlign = 'center';
+  cx.fillText('SAVAT', basket.x, basket.y + 10);
+}
+
+// --- XOTIRA ---
+const MEM = ['🫓', '☕', '🍉', '🏎️', '🪙', '⭐', '🌙', '☀️'];
+let mOpen = [], mDone = 0, mTries = 0, mLock = false;
+const mGrid = document.getElementById('memGrid');
+const mTriesEl = document.getElementById('mTries');
+const mPairsEl = document.getElementById('mPairs');
+const mMsg = document.getElementById('memMsg');
+function updateMemHUD() {
+  mTriesEl.textContent = mTries;
+  mPairsEl.textContent = `${mDone} / 8`;
+}
+function initMemory() {
+  if (mGrid.children.length && mDone === 0 && mTries === 0) return;
+  const deck = [...MEM, ...MEM].sort(() => Math.random() - 0.5);
+  mGrid.innerHTML = ''; mOpen = []; mDone = 0; mTries = 0; mLock = false;
+  mMsg.textContent = 'Juftlarni toping — tanga oling! 🪙';
+  deck.forEach((sym, idx) => {
+    const b = document.createElement('button');
+    b.className = 'mem-card'; b.dataset.sym = sym; b.dataset.idx = idx; b.textContent = '❔';
+    b.addEventListener('click', () => flipMem(b));
+    mGrid.appendChild(b);
+  });
+  updateMemHUD();
+}
+function flipMem(b) {
+  if (mLock || b.classList.contains('open') || b.classList.contains('done')) return;
+  initAudio(); beep(620, 0.06, 'triangle');
+  b.classList.add('open'); b.textContent = b.dataset.sym;
+  mOpen.push(b);
+  if (mOpen.length < 2) return;
+  mTries++; mLock = true; updateMemHUD();
+  const [a, c] = mOpen;
+  if (a.dataset.sym === c.dataset.sym) {
+    mDone++; addCoins(3);
+    a.classList.add('done'); c.classList.add('done');
+    mMsg.textContent = 'Juft topildi! 🪙 +3';
+    beep(980, 0.12, 'triangle');
+    mOpen = []; mLock = false; updateMemHUD();
+    if (mDone === 8) {
+      const bonus = Math.max(5, 30 - mTries);
+      addCoins(bonus);
+      mMsg.textContent = `🎉 BARIBIT TEPILDI! +${bonus} tanga bonus`;
+      wallet.best.memory = 8;
+      saveWallet(); document.querySelectorAll('.best-memory').forEach(e => e.textContent = '8/8');
+      beep(1174, 0.2, 'triangle');
+    }
+  } else {
+    mMsg.textContent = 'Mos emas, yana urinib ko‘ring';
+    setTimeout(() => {
+      a.classList.remove('open'); c.classList.remove('open');
+      a.textContent = '❔'; c.textContent = '❔';
+      mOpen = []; mLock = false;
+    }, 650);
+  }
+}
+document.getElementById('mRestart').addEventListener('click', () => { initAudio(); initMemory(); });
+
+// --- ASOSIY SIKL ---
+let lastTick = performance.now();
+function tick(now) {
+  const dt = Math.min(0.05, (now - lastTick) / 1000 || 0);
+  lastTick = now;
+  if (currentView === 'race' && state === 'playing') update(dt);
+  if (currentView === 'race') draw();
+  if (currentView === 'catch') {
+    if (cState === 'playing') updateCatch(dt);
+    drawCatch();
+  }
+  requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+
+</script>
+</body>
+</html>

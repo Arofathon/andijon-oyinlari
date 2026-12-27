@@ -1,0 +1,14 @@
+ANDIJON O‘YINLARI — telefonda qanday ochiladi 📱
+
+1) MAX da «Andijon_Oyinlari.zip» faylini «Файл / Документ» qilib yuboring (yoki boshqa odamga yuboring).
+2) Telefonda faylni bosing → «Скачать» / «Загрузить» (yuklab oling).
+3) «Файлы» (Downloads) ilovasida zip faylni oching → «Извлечь» (raspakovat).
+4) Ichidagi «andijon_oyinlari_mobil.html» faylini bosing → «Открыть с помощью» → Chrome ni tanlang.
+   (Agar ro‘yxatda Chrome bo‘lmasa: Chrome → menyu ⋮ → «Скачать» / «Файлы» → shu HTML faylni topib oching.)
+5) Chrome menyusi ⋮ → «Добавить на главный экран» (Bosh ekranga qo‘shish) qilsangiz,
+   xuddi o‘yin ilovasiga o‘xshab ishlaydi — internet kerak emas ✅
+
+Muammo bo‘lsa: HTML faylni Chrome’ga sudrab kiriting yoki manzil satriga yozing:
+file:///storage/emulated/0/Download/andijon_oyinlari_mobil.html
+
+Kompyuterda: rabochiy stoldagi «Andijon O'yinlari» tugmasini ikki marta bosing 🖥️
