@@ -1,7 +1,9 @@
 # 🏎️ Andijon O‘yinlari
 
 O‘zbekcha o‘yinlar portali: 3 ta o‘yin, umumiy 🪙 tanga hamyoni va tanga do‘koni.
-Internet kerak emas — brauzerda ishlaydi (kompyuter va telefon).
+Brauzerda ishlaydi (kompyuter va telefon).
+
+> ⚠️ **Internetsiz ishlash:** `andijon_oyinlari_mobil.html` yoki `Andijon_Oyinlari.zip` ni **bir marta internet borida yuklab olib, telefonga saqlang**. Shundan keyin internet ham, VPN ham o‘chirilgan bo‘lsa ham **barcha 3 ta o‘yin** ishlaydi. GitHub Pages havolasi esa faqat internet borida ochiladi.
 
 ## 🎮 O‘yinlar
 | O‘yin | Tavsif |

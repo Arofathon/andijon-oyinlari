@@ -6,7 +6,12 @@ ANDIJON O‘YINLARI — telefonda qanday ochiladi 📱
 4) Ichidagi «andijon_oyinlari_mobil.html» faylini bosing → «Открыть с помощью» → Chrome ni tanlang.
    (Agar ro‘yxatda Chrome bo‘lmasa: Chrome → menyu ⋮ → «Скачать» / «Файлы» → shu HTML faylni topib oching.)
 5) Chrome menyusi ⋮ → «Добавить на главный экран» (Bosh ekranga qo‘shish) qilsangiz,
-   xuddi o‘yin ilovasiga o‘xshab ishlaydi — internet kerak emas ✅
+   xuddi o‘yin ilovasiga o‘xshab ishlaydi ✅
+
+⚠️ MUHIM: Faylni BIR MARTA internet borida yuklab oling va telefonga saqlang.
+Shundan keyin internetni ham, VPNni ham o‘chirsangiz ham 3 ta o‘yinning
+HAMMASI (Poyga, Non ushlash, Xotira) ishlaydi ✅
+(Agar faqat GitHub havolasini ochgan bo‘lsangiz, internet o‘chganda sahifa yuklanmaydi.)
 
 Muammo bo‘lsa: HTML faylni Chrome’ga sudrab kiriting yoki manzil satriga yozing:
 file:///storage/emulated/0/Download/andijon_oyinlari_mobil.html

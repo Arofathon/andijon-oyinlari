@@ -164,9 +164,16 @@ addEventListener('keydown', e => {
 addEventListener('keyup', e => { const k = MAP[e.code]; if (k) keys[k] = false; });
 document.querySelectorAll('.tbtn[data-key]').forEach(btn => {
   const k = btn.dataset.key;
-  btn.addEventListener('pointerdown', e => { e.preventDefault(); keys[k] = true; btn.classList.add('pressed'); initAudio(); });
-  ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev =>
-    btn.addEventListener(ev, e => { e.preventDefault(); keys[k] = false; btn.classList.remove('pressed'); }));
+  const on = e => { e.preventDefault(); keys[k] = true; btn.classList.add('pressed'); initAudio(); };
+  const off = e => { e.preventDefault(); keys[k] = false; btn.classList.remove('pressed'); };
+  if (window.PointerEvent) {
+    btn.addEventListener('pointerdown', on);
+    ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => btn.addEventListener(ev, off));
+  } else {
+    btn.addEventListener('touchstart', on, { passive: false });
+    ['touchend', 'touchcancel'].forEach(ev => btn.addEventListener(ev, off, { passive: false }));
+    btn.addEventListener('mousedown', on); btn.addEventListener('mouseup', off);
+  }
 });
 document.getElementById('startBtn').addEventListener('click', start);
 document.getElementById('restartBtn').addEventListener('click', start);
@@ -419,7 +426,22 @@ function updateHUD() {
 }
 
 // --- Chizish ---
-function roundRect(x, y, w, h, r) { ctx.beginPath(); ctx.roundRect(x, y, w, h, r); ctx.fill(); }
+// Eski Android brauzerlarida ham ishlaydigan yumaloq to‘g‘ri to‘rtburchak
+function roundRect(x, y, w, h, r) {
+  r = Math.min(r, Math.abs(w) / 2, Math.abs(h) / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.lineTo(x + w - r, y);
+  ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+  ctx.lineTo(x + w, y + h - r);
+  ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  ctx.lineTo(x + r, y + h);
+  ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+  ctx.lineTo(x, y + r);
+  ctx.quadraticCurveTo(x, y, x + r, y);
+  ctx.closePath();
+  ctx.fill();
+}
 function drawCar(x, y, w, h, color, tilt = 0, isPlayer = false) {
   ctx.save(); ctx.translate(x, y); ctx.rotate(tilt);
   ctx.fillStyle = 'rgba(0,0,0,.28)'; roundRect(-w / 2 + 5, -h / 2 + 7, w, h, 10);

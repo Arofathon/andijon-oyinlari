@@ -65,9 +65,17 @@ const CATCH_ITEMS = [
   { icon: '🪨', pts: 0, coin: 0, bad: true, color: '#94a3b8' },
 ];
 document.querySelectorAll('[data-catch]').forEach(b => {
-  b.addEventListener('pointerdown', e => { e.preventDefault(); cKeys[b.dataset.catch] = true; b.classList.add('pressed'); initAudio(); });
-  ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev =>
-    b.addEventListener(ev, e => { e.preventDefault(); cKeys[b.dataset.catch] = false; b.classList.remove('pressed'); }));
+  const k = b.dataset.catch;
+  const on = e => { e.preventDefault(); cKeys[k] = true; b.classList.add('pressed'); initAudio(); };
+  const off = e => { e.preventDefault(); cKeys[k] = false; b.classList.remove('pressed'); };
+  if (window.PointerEvent) {
+    b.addEventListener('pointerdown', on);
+    ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => b.addEventListener(ev, off));
+  } else {
+    b.addEventListener('touchstart', on, { passive: false });
+    ['touchend', 'touchcancel'].forEach(ev => b.addEventListener(ev, off, { passive: false }));
+    b.addEventListener('mousedown', on); b.addEventListener('mouseup', off);
+  }
 });
 addEventListener('keydown', e => {
   if (currentView !== 'catch') return;
